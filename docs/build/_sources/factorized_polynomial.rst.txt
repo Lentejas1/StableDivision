@@ -1,0 +1,7 @@
+factorized\_polynomial module
+=============================
+
+.. automodule:: factorized_polynomial
+   :members:
+   :show-inheritance:
+   :undoc-members:

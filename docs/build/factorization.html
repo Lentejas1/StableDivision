@@ -1,0 +1,251 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>factorization module &mdash; StableDivision 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=2709fde1"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="main module" href="main.html" />
+    <link rel="prev" title="debug_factor module" href="debug_factor.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            StableDivision
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">StableDivision</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="analysis.html">analysis module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debug_factor.html">debug_factor module</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">factorization module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#factorization.FactorizedPolynomial"><code class="docutils literal notranslate"><span class="pre">FactorizedPolynomial</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#factorization.FactorizedPolynomial.original"><code class="docutils literal notranslate"><span class="pre">FactorizedPolynomial.original</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#factorization.FactorizedPolynomial.factors"><code class="docutils literal notranslate"><span class="pre">FactorizedPolynomial.factors</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#factorization.FactorizedPolynomial.normal_vectors"><code class="docutils literal notranslate"><span class="pre">FactorizedPolynomial.normal_vectors</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#factorization.FactorizedPolynomial.product"><code class="docutils literal notranslate"><span class="pre">FactorizedPolynomial.product</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#factorization.FactorizedPolynomial.expanded_form"><code class="docutils literal notranslate"><span class="pre">FactorizedPolynomial.expanded_form()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#factorization.FactorizedPolynomial.factor_tensors"><code class="docutils literal notranslate"><span class="pre">FactorizedPolynomial.factor_tensors()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#factorization.FactorizedPolynomial.reconstruct"><code class="docutils literal notranslate"><span class="pre">FactorizedPolynomial.reconstruct()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#factorization.FactorizedPolynomial.reconstruct_tensor"><code class="docutils literal notranslate"><span class="pre">FactorizedPolynomial.reconstruct_tensor()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="main.html">main module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="polynomial.html">polynomial module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tensor.html">tensor module</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">StableDivision</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">StableDivision</a></li>
+      <li class="breadcrumb-item active">factorization module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/factorization.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-factorization">
+<span id="factorization-module"></span><h1>factorization module<a class="headerlink" href="#module-factorization" title="Link to this heading"></a></h1>
+<p>Recursive polynomial factorisation via hyperplane optimisation.</p>
+<p>The algorithm incrementally finds linear factors <span class="math notranslate nohighlight">\(n \cdot x = 0\)</span> of a
+homogeneous polynomial <span class="math notranslate nohighlight">\(p(x)\)</span> by minimising</p>
+<div class="math notranslate nohighlight">
+\[\mathcal{L}(n) = \mathbb{E}_{x \perp n}\big[|p(x)|^2\big]\]</div>
+<p>using <code class="xref py py-class docutils literal notranslate"><span class="pre">Polynomial.find_minimizing_hyperplane</span></code>.  Once a normal
+<span class="math notranslate nohighlight">\(n\)</span> is found, <code class="xref py py-meth docutils literal notranslate"><span class="pre">Polynomial._linear_division()</span></code> computes the
+quotient and remainder in the factorisation</p>
+<div class="math notranslate nohighlight">
+\[p(x) = (n \cdot x) \, q(x) + r(x).\]</div>
+<p>The quotient and remainder are recursively processed, producing a
+binary decomposition tree whose leaves are irreducible (or low-norm
+remainder) polynomials.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="factorization.FactorizedPolynomial">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">factorization.</span></span><span class="sig-name descname"><span class="pre">FactorizedPolynomial</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">poly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="polynomial.html#polynomial.Polynomial" title="polynomial.Polynomial"><span class="pre">Polynomial</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_runs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">factor_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remainder_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">accept_ratio</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.005</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">sgd_kw</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/factorization.html#FactorizedPolynomial"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#factorization.FactorizedPolynomial" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>A polynomial factored into irreducibles via hyperplane division.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="factorization.FactorizedPolynomial.original">
+<span class="sig-name descname"><span class="pre">original</span></span><a class="headerlink" href="#factorization.FactorizedPolynomial.original" title="Link to this definition"></a></dt>
+<dd><p>Input polynomial.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="polynomial.html#polynomial.Polynomial" title="polynomial.Polynomial">Polynomial</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="factorization.FactorizedPolynomial.factors">
+<span class="sig-name descname"><span class="pre">factors</span></span><a class="headerlink" href="#factorization.FactorizedPolynomial.factors" title="Link to this definition"></a></dt>
+<dd><p>Accumulated irreducible factors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[<a class="reference internal" href="polynomial.html#polynomial.Polynomial" title="polynomial.Polynomial">Polynomial</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="factorization.FactorizedPolynomial.normal_vectors">
+<span class="sig-name descname"><span class="pre">normal_vectors</span></span><a class="headerlink" href="#factorization.FactorizedPolynomial.normal_vectors" title="Link to this definition"></a></dt>
+<dd><p>Normals of each extracted linear factor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="factorization.FactorizedPolynomial.product">
+<span class="sig-name descname"><span class="pre">product</span></span><a class="headerlink" href="#factorization.FactorizedPolynomial.product" title="Link to this definition"></a></dt>
+<dd><p>Product of all factors extracted so far.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="polynomial.html#polynomial.Polynomial" title="polynomial.Polynomial">Polynomial</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="factorization.FactorizedPolynomial.expanded_form">
+<span class="sig-name descname"><span class="pre">expanded_form</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="_modules/factorization.html#FactorizedPolynomial.expanded_form"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#factorization.FactorizedPolynomial.expanded_form" title="Link to this definition"></a></dt>
+<dd><p>Return the expanded product as a string expression.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="factorization.FactorizedPolynomial.factor_tensors">
+<span class="sig-name descname"><span class="pre">factor_tensors</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/factorization.html#FactorizedPolynomial.factor_tensors"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#factorization.FactorizedPolynomial.factor_tensors" title="Link to this definition"></a></dt>
+<dd><p>Return the symmetric tensor of each irreducible factor individually.</p>
+<p>Each factor in <a class="reference internal" href="#factorization.FactorizedPolynomial.factors" title="factorization.FactorizedPolynomial.factors"><code class="xref py py-attr docutils literal notranslate"><span class="pre">factors</span></code></a> is a <code class="xref py py-class docutils literal notranslate"><span class="pre">Polynomial</span></code> of some degree
+<span class="math notranslate nohighlight">\(d_i\)</span>.  Its symmetric tensor has order <span class="math notranslate nohighlight">\(d_i\)</span>, <em>not</em> the
+order of the original polynomial.  Linear factors (order 1) return as
+the corresponding normal vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tensors <span class="math notranslate nohighlight">\(T_i\)</span> where <span class="math notranslate nohighlight">\(T_i\)</span> is the symmetric tensor of
+factor <span class="math notranslate nohighlight">\(f_i\)</span>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[<a class="reference internal" href="tensor.html#tensor.SymmetricTensor" title="tensor.SymmetricTensor">SymmetricTensor</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="factorization.FactorizedPolynomial.reconstruct">
+<span class="sig-name descname"><span class="pre">reconstruct</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="polynomial.html#polynomial.Polynomial" title="polynomial.Polynomial"><span class="pre">Polynomial</span></a></span></span><a class="reference internal" href="_modules/factorization.html#FactorizedPolynomial.reconstruct"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#factorization.FactorizedPolynomial.reconstruct" title="Link to this definition"></a></dt>
+<dd><p>Reconstruct the original polynomial from the extracted linear factors
+and irreducible quotient.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The product <span class="math notranslate nohighlight">\((\prod_i (n_i \cdot x)) \cdot (\prod_j f_j)\)</span>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="polynomial.html#polynomial.Polynomial" title="polynomial.Polynomial">Polynomial</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="factorization.FactorizedPolynomial.reconstruct_tensor">
+<span class="sig-name descname"><span class="pre">reconstruct_tensor</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/factorization.html#FactorizedPolynomial.reconstruct_tensor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#factorization.FactorizedPolynomial.reconstruct_tensor" title="Link to this definition"></a></dt>
+<dd><p>Convert the reconstructed product polynomial to a symmetric tensor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Symmetric tensor obtained via <code class="xref py py-meth docutils literal notranslate"><span class="pre">Polynomial.to_tensor()</span></code>
+on the reconstructed polynomial.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="tensor.html#tensor.SymmetricTensor" title="tensor.SymmetricTensor">SymmetricTensor</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="debug_factor.html" class="btn btn-neutral float-left" title="debug_factor module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="main.html" class="btn btn-neutral float-right" title="main module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Jaume Amorós and Carlos Herrera.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

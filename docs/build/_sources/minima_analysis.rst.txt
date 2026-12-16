@@ -1,0 +1,7 @@
+minima\_analysis module
+=======================
+
+.. automodule:: minima_analysis
+   :members:
+   :show-inheritance:
+   :undoc-members:
