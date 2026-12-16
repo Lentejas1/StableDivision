@@ -1,0 +1,329 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>polynomial module &mdash; StableDivision 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=2709fde1"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="tensor module" href="tensor.html" />
+    <link rel="prev" title="main module" href="main.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            StableDivision
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">StableDivision</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="analysis.html">analysis module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debug_factor.html">debug_factor module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="factorization.html">factorization module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="main.html">main module</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">polynomial module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#polynomial.Hyperplane"><code class="docutils literal notranslate"><span class="pre">Hyperplane</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Hyperplane.from_normal"><code class="docutils literal notranslate"><span class="pre">Hyperplane.from_normal()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Hyperplane.intrinsic_dimension"><code class="docutils literal notranslate"><span class="pre">Hyperplane.intrinsic_dimension</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Hyperplane.points"><code class="docutils literal notranslate"><span class="pre">Hyperplane.points()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#polynomial.Polynomial"><code class="docutils literal notranslate"><span class="pre">Polynomial</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Polynomial.evaluate"><code class="docutils literal notranslate"><span class="pre">Polynomial.evaluate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Polynomial.find_minimizing_hyperplane"><code class="docutils literal notranslate"><span class="pre">Polynomial.find_minimizing_hyperplane()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Polynomial.from_coeffs"><code class="docutils literal notranslate"><span class="pre">Polynomial.from_coeffs()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Polynomial.from_tensor"><code class="docutils literal notranslate"><span class="pre">Polynomial.from_tensor()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Polynomial.homogenize"><code class="docutils literal notranslate"><span class="pre">Polynomial.homogenize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Polynomial.l2_norm"><code class="docutils literal notranslate"><span class="pre">Polynomial.l2_norm()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Polynomial.to_expression"><code class="docutils literal notranslate"><span class="pre">Polynomial.to_expression()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Polynomial.to_tensor"><code class="docutils literal notranslate"><span class="pre">Polynomial.to_tensor()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#polynomial.Variety"><code class="docutils literal notranslate"><span class="pre">Variety</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#polynomial.Variety.is_affine"><code class="docutils literal notranslate"><span class="pre">Variety.is_affine</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="tensor.html">tensor module</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">StableDivision</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">StableDivision</a></li>
+      <li class="breadcrumb-item active">polynomial module</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/polynomial.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-polynomial">
+<span id="polynomial-module"></span><h1>polynomial module<a class="headerlink" href="#module-polynomial" title="Link to this heading"></a></h1>
+<p>Multivariate polynomial arithmetic and hyperplane optimization.</p>
+<p>Provides a full polynomial algebra over <span class="math notranslate nohighlight">\(\mathbb{C}[x_0, \dots, x_{n-1}]\)</span>
+with parsing, evaluation, homogenization, linear division, and SGD/Adam-based
+minimization to find a hyperplane <span class="math notranslate nohighlight">\(n \cdot x = 0\)</span> that approximately
+vanishes on the polynomial’s zero set.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="polynomial.Hyperplane">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">polynomial.</span></span><span class="sig-name descname"><span class="pre">Hyperplane</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">normal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ambient_dimension</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Hyperplane"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Hyperplane" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#polynomial.Polynomial" title="polynomial.Polynomial"><code class="xref py py-class docutils literal notranslate"><span class="pre">Polynomial</span></code></a></p>
+<p>A hyperplane (degree-1 homogeneous polynomial) in projective space.</p>
+<p>Defined by its normal vector <span class="math notranslate nohighlight">\(n \cdot x = 0\)</span>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="polynomial.Hyperplane.from_normal">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_normal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">normal</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Hyperplane.from_normal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Hyperplane.from_normal" title="Link to this definition"></a></dt>
+<dd><p>Create a Hyperplane directly from a normal vector.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="polynomial.Hyperplane.intrinsic_dimension">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">intrinsic_dimension</span></span><a class="headerlink" href="#polynomial.Hyperplane.intrinsic_dimension" title="Link to this definition"></a></dt>
+<dd><p>The intrinsic dimension of the hyperplane is <code class="docutils literal notranslate"><span class="pre">ambient</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="polynomial.Hyperplane.points">
+<span class="sig-name descname"><span class="pre">points</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Hyperplane.points"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Hyperplane.points" title="Link to this definition"></a></dt>
+<dd><p>Return a set of points lying on the hyperplane (one per non-zero entry pair).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="polynomial.Polynomial">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">polynomial.</span></span><span class="sig-name descname"><span class="pre">Polynomial</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Polynomial"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Polynomial" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#polynomial.Variety" title="polynomial.Variety"><code class="xref py py-class docutils literal notranslate"><span class="pre">Variety</span></code></a></p>
+<p>A multivariate polynomial <span class="math notranslate nohighlight">\(p \in \mathbb{C}[x_0,\dots,x_{n-1}]\)</span>.</p>
+<p>The polynomial is stored as a dense <span class="math notranslate nohighlight">\((d+1)\times\cdots\times(d+1)\)</span>
+coefficient array where entry <code class="docutils literal notranslate"><span class="pre">coeffs[i0,...,i_{n-1}]</span></code> holds the
+coefficient of <span class="math notranslate nohighlight">\(x_0^{i_0}\cdots x_{n-1}^{i_{n-1}}\)</span>.</p>
+<p>As a <a class="reference internal" href="#polynomial.Variety" title="polynomial.Variety"><code class="xref py py-class docutils literal notranslate"><span class="pre">Variety</span></code></a>, a non-zero polynomial defines a hypersurface:</p>
+<ul class="simple">
+<li><p>ambient dimension = <code class="docutils literal notranslate"><span class="pre">nvars</span> <span class="pre">-</span> <span class="pre">1</span></code> (projective space <span class="math notranslate nohighlight">\(\mathbb{P}^{n-1}\)</span>)</p></li>
+<li><p>intrinsic dimension = <code class="docutils literal notranslate"><span class="pre">ambient</span> <span class="pre">-</span> <span class="pre">1</span></code> (codimension 1)</p></li>
+</ul>
+<dl class="py method">
+<dt class="sig sig-object py" id="polynomial.Polynomial.evaluate">
+<span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">point</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Polynomial.evaluate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Polynomial.evaluate" title="Link to this definition"></a></dt>
+<dd><p>Evaluate <span class="math notranslate nohighlight">\(p(x)\)</span> at one or more points.</p>
+<p>The evaluation is the sum over all monomials:</p>
+<div class="math notranslate nohighlight">
+\[p(x) = \sum_{e_0,\dots,e_{n-1}} c_{e_0,\dots,e_{n-1}} \,
+    x_0^{e_0} \cdots x_{n-1}^{e_{n-1}}\]</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="polynomial.Polynomial.find_minimizing_hyperplane">
+<span class="sig-name descname"><span class="pre">find_minimizing_hyperplane</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_samples</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_history</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optimizer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sgd'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_grid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">L</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pivot'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Polynomial.find_minimizing_hyperplane"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Polynomial.find_minimizing_hyperplane" title="Link to this definition"></a></dt>
+<dd><p>Find a unit normal <span class="math notranslate nohighlight">\(n \in S^{n-1}\)</span> minimising
+<span class="math notranslate nohighlight">\(\mathbb{E}_{x \perp n}[|p(x)|^2]\)</span>.</p>
+<p>Two sampling modes are available:</p>
+<p><strong>Random mode</strong> (default):
+At each iteration, sample <code class="docutils literal notranslate"><span class="pre">n_samples</span></code> points on the sphere,
+project them onto the hyperplane <span class="math notranslate nohighlight">\(n \cdot x = 0\)</span>, and
+estimate the loss as the mean squared evaluation.</p>
+<p><strong>Grid mode</strong> (<code class="docutils literal notranslate"><span class="pre">grid=True</span></code>):
+Construct a fixed set of <span class="math notranslate nohighlight">\((d+1)^{n-1}\)</span> points with coefficients
+in <span class="math notranslate nohighlight">\([-1, 1]\)</span> on a basis of the hyperplane <span class="math notranslate nohighlight">\(n \cdot x = 0\)</span>.</p>
+<p>Two grid basis constructions are available via <code class="docutils literal notranslate"><span class="pre">grid_mode</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">'pivot'</span></code> (original): pick the largest component of <em>n</em> as pivot,
+build exact basis vectors <span class="math notranslate nohighlight">\(b_i\)</span> with <span class="math notranslate nohighlight">\(b_i[\text{pivot}] = -n_i/n_\text{pivot}\)</span>,
+<span class="math notranslate nohighlight">\(b_i[i] = 1\)</span>.  This gives points exactly on the plane but has a
+discontinuity when the pivot index changes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">'svd'</span></code>: uses SVD of <span class="math notranslate nohighlight">\(I - nn^T\)</span> to obtain a smooth
+orthonormal basis.  Avoids pivot jumps.</p></li>
+</ul>
+<p>The loss is always evaluated on the <strong>homogenised</strong> polynomial
+<span class="math notranslate nohighlight">\(p_h = \text{homogenize}(p)\)</span> so that projective factors
+(e.g. <span class="math notranslate nohighlight">\(x_1 - 1\)</span> becoming <span class="math notranslate nohighlight">\(x_1 - x_0\)</span>) are correctly
+scored.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_iter</strong> (<em>int</em>) – Number of optimisation iterations.</p></li>
+<li><p><strong>lr</strong> (<em>float</em>) – Learning rate.</p></li>
+<li><p><strong>n_samples</strong> (<em>int</em>) – Number of Monte-Carlo samples per iteration (random mode only).</p></li>
+<li><p><strong>seed</strong> (<em>int</em><em> or </em><em>None</em>) – Random seed.</p></li>
+<li><p><strong>tol</strong> (<em>float</em>) – Tolerance for zeroing out small components of the final normal.</p></li>
+<li><p><strong>return_history</strong> (<em>bool</em>) – If True, return <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">loss_history)</span></code>.</p></li>
+<li><p><strong>optimizer</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">'sgd'</span></code> or <code class="docutils literal notranslate"><span class="pre">'adam'</span></code>.</p></li>
+<li><p><strong>grid</strong> (<em>bool</em>) – Use grid-based evaluation instead of random sampling.</p></li>
+<li><p><strong>grid_mode</strong> (<em>str</em>) – <code class="docutils literal notranslate"><span class="pre">'pivot'</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">'svd'</span></code>.  Only used when <code class="docutils literal notranslate"><span class="pre">grid=True</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>n</strong> (<em>ndarray</em>) – Unit normal vector.</p></li>
+<li><p><strong>history</strong> (<em>list, optional</em>) – List of loss values per iteration (only if <code class="docutils literal notranslate"><span class="pre">return_history=True</span></code>).</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="polynomial.Polynomial.from_coeffs">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_coeffs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coeffs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Polynomial.from_coeffs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Polynomial.from_coeffs" title="Link to this definition"></a></dt>
+<dd><p>Create a polynomial from a dense coefficient array.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>coeffs</strong> (<em>ndarray</em>) – Shape <span class="math notranslate nohighlight">\((d+1) \times \cdots \times (d+1)\)</span> (<code class="docutils literal notranslate"><span class="pre">nvars</span></code> times).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="polynomial.Polynomial.from_tensor">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_tensor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tensor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Polynomial.from_tensor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Polynomial.from_tensor" title="Link to this definition"></a></dt>
+<dd><p>Convert a symmetric tensor to monomial (dense) basis.</p>
+<p>The tensor contraction</p>
+<div class="math notranslate nohighlight">
+\[p(x) = \sum_{i_1,\dots,i_d} T_{i_1,\dots,i_d} \, x_{i_1}\cdots x_{i_d}\]</div>
+<p>is rewritten in the monomial basis by grouping equal monomials.
+The multinomial coefficient</p>
+<div class="math notranslate nohighlight">
+\[\binom{d}{e_0,\dots,e_{n-1}} = \frac{d!}{e_0!\cdots e_{n-1}!}\]</div>
+<p>accounts for all permutations of indices giving the same monomial.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="polynomial.Polynomial.homogenize">
+<span class="sig-name descname"><span class="pre">homogenize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Polynomial.homogenize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Polynomial.homogenize" title="Link to this definition"></a></dt>
+<dd><p>Return the homogenised polynomial by adding <span class="math notranslate nohighlight">\(x_0\)</span> powers.</p>
+<p>For a polynomial of degree <span class="math notranslate nohighlight">\(d\)</span>, each monomial
+<span class="math notranslate nohighlight">\(c \, x_0^{i_0}\cdots x_{n-1}^{i_{n-1}}\)</span> is replaced by</p>
+<div class="math notranslate nohighlight">
+\[c \, x_0^{i_0 + (d - \sum i_k)} \, x_1^{i_1} \cdots x_{n-1}^{i_{n-1}}\]</div>
+<p>so that every term has total degree <span class="math notranslate nohighlight">\(d\)</span>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="polynomial.Polynomial.l2_norm">
+<span class="sig-name descname"><span class="pre">l2_norm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">points</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Polynomial.l2_norm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Polynomial.l2_norm" title="Link to this definition"></a></dt>
+<dd><p>Compute the <span class="math notranslate nohighlight">\(\ell^2\)</span> norm of evaluations at a set of points.</p>
+<p><span class="math notranslate nohighlight">\(\|p\|_2 = \sqrt{\sum_{i} |p(\text{pt}_i)|^2}\)</span>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="polynomial.Polynomial.to_expression">
+<span class="sig-name descname"><span class="pre">to_expression</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="_modules/polynomial.html#Polynomial.to_expression"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Polynomial.to_expression" title="Link to this definition"></a></dt>
+<dd><p>Return a string representation in the form
+<code class="docutils literal notranslate"><span class="pre">c0*x_0^{e0}*x_1^{e1}</span> <span class="pre">+</span> <span class="pre">...</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="polynomial.Polynomial.to_tensor">
+<span class="sig-name descname"><span class="pre">to_tensor</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Polynomial.to_tensor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Polynomial.to_tensor" title="Link to this definition"></a></dt>
+<dd><p>Convert the polynomial to a symmetric tensor (inverse of <code class="xref py py-meth docutils literal notranslate"><span class="pre">SymmetricTensor.to_polynomial()</span></code>).</p>
+<p>For a homogeneous polynomial <span class="math notranslate nohighlight">\(p(x)\)</span> of degree <span class="math notranslate nohighlight">\(d\)</span> with
+monomial coefficients <span class="math notranslate nohighlight">\(c_{e_0,\dots,e_{n-1}}\)</span>, returns a
+symmetric tensor <span class="math notranslate nohighlight">\(T\)</span> of order <span class="math notranslate nohighlight">\(d\)</span> such that</p>
+<div class="math notranslate nohighlight">
+\[p(x) = \sum_{i_1,\dots,i_d} T_{i_1,\dots,i_d} \, x_{i_1}\cdots x_{i_d}\]</div>
+<p>The entries are</p>
+<div class="math notranslate nohighlight">
+\[T_{i_1,\dots,i_d} = \frac{c_e}{\binom{d}{e_0,\dots,e_{n-1}}},\]</div>
+<p>where <span class="math notranslate nohighlight">\(e\)</span> is the exponent multi-index of the monomial
+<span class="math notranslate nohighlight">\(x_{i_1}\cdots x_{i_d}\)</span>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="polynomial.Variety">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">polynomial.</span></span><span class="sig-name descname"><span class="pre">Variety</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ambient_dimension</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_projective</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/polynomial.html#Variety"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#polynomial.Variety" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Base class for algebraic varieties.</p>
+<p>Tracks the ambient space (affine or projective) and the intrinsic
+dimension of the variety.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="polynomial.Variety.is_affine">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_affine</span></span><a class="headerlink" href="#polynomial.Variety.is_affine" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if this is an affine variety, i.e. <code class="docutils literal notranslate"><span class="pre">is_projective</span> <span class="pre">==</span> <span class="pre">False</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="main.html" class="btn btn-neutral float-left" title="main module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="tensor.html" class="btn btn-neutral float-right" title="tensor module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Jaume Amorós and Carlos Herrera.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

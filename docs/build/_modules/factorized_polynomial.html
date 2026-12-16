@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>factorized_polynomial &#8212; StableDivision 0.1 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/alabaster.css?v=27fed22d" />
+    <script src="../_static/documentation_options.js?v=2709fde1"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+   
+  <link rel="stylesheet" href="../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for factorized_polynomial</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Recursive polynomial factorisation via hyperplane optimisation.</span>
+
+<span class="sd">The algorithm incrementally finds linear factors :math:`n \\cdot x = 0` of a</span>
+<span class="sd">homogeneous polynomial :math:`p(x)` by minimising</span>
+
+<span class="sd">.. math::</span>
+
+<span class="sd">    \\mathcal{L}(n) = \\mathbb{E}_{x \\perp n}\\big[|p(x)|^2\\big]</span>
+
+<span class="sd">using :class:`Polynomial.find_minimizing_hyperplane`.  Once a normal</span>
+<span class="sd">:math:`n` is found, :meth:`Polynomial._linear_division` computes the</span>
+<span class="sd">quotient and remainder in the factorisation</span>
+
+<span class="sd">.. math::</span>
+
+<span class="sd">    p(x) = (n \\cdot x) \\, q(x) + r(x).</span>
+
+<span class="sd">The quotient and remainder are recursively processed, producing a</span>
+<span class="sd">binary decomposition tree whose leaves are irreducible (or low-norm</span>
+<span class="sd">remainder) polynomials.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">polynomial</span><span class="w"> </span><span class="kn">import</span> <span class="n">Polynomial</span>
+
+
+<div class="viewcode-block" id="FactorizedPolynomial">
+<a class="viewcode-back" href="../factorized_polynomial.html#factorized_polynomial.FactorizedPolynomial">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FactorizedPolynomial</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;A polynomial factored into irreducibles via hyperplane division.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    original : Polynomial</span>
+<span class="sd">        Input polynomial.</span>
+<span class="sd">    factors : list[Polynomial]</span>
+<span class="sd">        Accumulated irreducible factors.</span>
+<span class="sd">    normal_vectors : list[ndarray]</span>
+<span class="sd">        Normals of each extracted linear factor.</span>
+<span class="sd">    product : Polynomial</span>
+<span class="sd">        Product of all factors extracted so far.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">poly</span><span class="p">:</span> <span class="n">Polynomial</span><span class="p">,</span>
+                 <span class="n">n_runs</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+                 <span class="n">factor_threshold</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>
+                 <span class="n">remainder_threshold</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">,</span>
+                 <span class="n">accept_ratio</span><span class="o">=</span><span class="mf">0.005</span><span class="p">,</span>
+                 <span class="o">**</span><span class="n">sgd_kw</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Factorise *poly* by repeatedly extracting linear factors.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        poly : Polynomial</span>
+<span class="sd">            The polynomial to factor.</span>
+<span class="sd">        n_runs : int</span>
+<span class="sd">            Number of random restarts in :meth:`Polynomial._find_best_normal`.</span>
+<span class="sd">        factor_threshold : float</span>
+<span class="sd">            Relative threshold for zeroing out small normal components.</span>
+<span class="sd">        remainder_threshold : float</span>
+<span class="sd">            Absolute remainder norm below which the remainder is considered</span>
+<span class="sd">            zero (exact division).</span>
+<span class="sd">        accept_ratio : float</span>
+<span class="sd">            Maximum ratio ``|r| / |p|`` for an inexact division to be accepted.</span>
+<span class="sd">        sgd_kw</span>
+<span class="sd">            Extra keyword arguments forwarded to</span>
+<span class="sd">            :meth:`Polynomial.find_minimizing_hyperplane`.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_runs</span> <span class="o">=</span> <span class="n">n_runs</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">factor_threshold</span> <span class="o">=</span> <span class="n">factor_threshold</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">remainder_threshold</span> <span class="o">=</span> <span class="n">remainder_threshold</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">accept_ratio</span> <span class="o">=</span> <span class="n">accept_ratio</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sgd_kw</span> <span class="o">=</span> <span class="n">sgd_kw</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">original</span> <span class="o">=</span> <span class="n">poly</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">factors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Polynomial</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">normal_vectors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">product</span><span class="p">:</span> <span class="n">Polynomial</span> <span class="o">=</span> <span class="n">Polynomial</span><span class="p">(</span><span class="s1">&#39;1&#39;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_n_decompose_steps</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_n_gcd_factors</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_decompose</span><span class="p">(</span><span class="n">poly</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_decompose</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">poly</span><span class="p">:</span> <span class="n">Polynomial</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Recursive depth-first decomposition.</span>
+
+<span class="sd">        The working list holds ``(polynomial, depth)`` pairs.  Each</span>
+<span class="sd">        polynomial is passed to :meth:`_try_factor`.  If a linear factor is</span>
+<span class="sd">        found, the quotient and remainder are pushed back onto the stack for</span>
+<span class="sd">        further decomposition.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">work</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[(</span><span class="n">poly</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+        <span class="k">while</span> <span class="n">work</span><span class="p">:</span>
+            <span class="n">p</span><span class="p">,</span> <span class="n">depth</span> <span class="o">=</span> <span class="n">work</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_try_factor</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">res</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span> <span class="o">!=</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">coeffs</span><span class="o">.</span><span class="n">flat</span><span class="p">):</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">factors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">product</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_multiply_all</span><span class="p">()</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">res</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_log</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">depth</span><span class="p">))</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">normal_vectors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_n_decompose_steps</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">work</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">b</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+                <span class="n">work</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_try_factor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">poly</span><span class="p">:</span> <span class="n">Polynomial</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Attempt to extract a single linear factor from *poly*.</span>
+
+<span class="sd">        The pipeline:</span>
+
+<span class="sd">        1. Bail out if :math:`\\deg &lt; 2` (no linear factor possible).</span>
+<span class="sd">        2. Run :meth:`Polynomial._find_best_normal` to get a candidate</span>
+<span class="sd">           normal :math:`n`.</span>
+<span class="sd">        3. Sparsify :math:`n` by zeroing entries below</span>
+<span class="sd">           ``factor_threshold``.</span>
+<span class="sd">        4. Homogenise *poly* and perform :meth:`Polynomial._linear_division`.</span>
+<span class="sd">        5. Accept the division if the remainder norm is below</span>
+<span class="sd">           ``remainder_threshold`` or the relative ratio ``|r|/|p|`` is</span>
+<span class="sd">           below ``accept_ratio``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        tuple or None</span>
+<span class="sd">            ``(quotient, remainder, sparsified_normal)`` if a factor is</span>
+<span class="sd">            found, else ``None``.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">ndim</span> <span class="o">=</span> <span class="n">poly</span><span class="o">.</span><span class="n">dimension</span>
+        <span class="n">deg</span> <span class="o">=</span> <span class="n">poly</span><span class="o">.</span><span class="n">degree</span>
+        <span class="k">if</span> <span class="n">deg</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="n">n</span><span class="p">,</span> <span class="n">loss</span> <span class="o">=</span> <span class="n">Polynomial</span><span class="o">.</span><span class="n">_find_best_normal</span><span class="p">(</span>
+            <span class="n">poly</span><span class="p">,</span> <span class="n">n_runs</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">n_runs</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">sgd_kw</span><span class="p">)</span>
+
+        <span class="n">abs_n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+        <span class="n">non_zero</span> <span class="o">=</span> <span class="n">abs_n</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">factor_threshold</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="n">abs_n</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="mf">1e-12</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">non_zero</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="n">sparsified</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">non_zero</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="n">n_norm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">sparsified</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">n_norm</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">sparsified</span> <span class="o">/=</span> <span class="n">n_norm</span>
+
+        <span class="n">poly_h</span> <span class="o">=</span> <span class="n">poly</span><span class="o">.</span><span class="n">homogenize</span><span class="p">()</span>
+        <span class="n">Q</span><span class="p">,</span> <span class="n">R</span> <span class="o">=</span> <span class="n">Polynomial</span><span class="o">.</span><span class="n">_linear_division</span><span class="p">(</span><span class="n">poly_h</span><span class="p">,</span> <span class="n">sparsified</span><span class="p">)</span>
+
+        <span class="n">r_norm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">coeffs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">r_norm</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">remainder_threshold</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">Q</span><span class="p">,</span> <span class="n">Polynomial</span><span class="p">(</span><span class="s1">&#39;0&#39;</span><span class="p">),</span> <span class="n">sparsified</span>
+
+        <span class="n">poly_norm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">poly</span><span class="o">.</span><span class="n">coeffs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">poly_norm</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">r_norm</span> <span class="o">/</span> <span class="n">poly_norm</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">accept_ratio</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">Q</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">sparsified</span>
+
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_embed</span><span class="p">(</span><span class="n">coeffs</span><span class="p">,</span> <span class="n">target_dim</span><span class="p">,</span> <span class="n">target_size</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Embed a coefficient array into a larger dimension by padding</span>
+<span class="sd">        trailing axes with zeros.&quot;&quot;&quot;</span>
+        <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">([</span><span class="n">target_size</span><span class="p">]</span> <span class="o">*</span> <span class="n">target_dim</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">complex128</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">ndenumerate</span><span class="p">(</span><span class="n">coeffs</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">v</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">arr</span><span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">target_dim</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">idx</span><span class="p">)))]</span> <span class="o">=</span> <span class="n">v</span>
+        <span class="k">return</span> <span class="n">arr</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_multiply_all</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Multiply all current :attr:`factors` together and return the product.</span>
+
+<span class="sd">        Factors are embedded into a common dimension and convolved in</span>
+<span class="sd">        the coefficient algebra.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">poly</span> <span class="o">=</span> <span class="n">Polynomial</span><span class="p">(</span><span class="s1">&#39;1&#39;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">factors</span><span class="p">:</span>
+            <span class="n">dim</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">poly</span><span class="o">.</span><span class="n">dimension</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">dimension</span><span class="p">)</span>
+            <span class="n">out_deg</span> <span class="o">=</span> <span class="n">poly</span><span class="o">.</span><span class="n">degree</span> <span class="o">+</span> <span class="n">f</span><span class="o">.</span><span class="n">degree</span>
+            <span class="n">out_size</span> <span class="o">=</span> <span class="n">out_deg</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="n">p_ext</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_embed</span><span class="p">(</span><span class="n">poly</span><span class="o">.</span><span class="n">coeffs</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">out_size</span><span class="p">)</span>
+            <span class="n">f_ext</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_embed</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">coeffs</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">out_size</span><span class="p">)</span>
+            <span class="n">prod</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">([</span><span class="n">out_size</span><span class="p">]</span> <span class="o">*</span> <span class="n">dim</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">complex128</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i1</span><span class="p">,</span> <span class="n">c1</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">ndenumerate</span><span class="p">(</span><span class="n">p_ext</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">c1</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="k">for</span> <span class="n">i2</span><span class="p">,</span> <span class="n">c2</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">ndenumerate</span><span class="p">(</span><span class="n">f_ext</span><span class="p">):</span>
+                    <span class="k">if</span> <span class="n">c2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">idx</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">i1</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">+</span> <span class="n">i2</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dim</span><span class="p">))</span>
+                    <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">out_deg</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">prod</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">+=</span> <span class="n">c1</span> <span class="o">*</span> <span class="n">c2</span>
+            <span class="n">poly</span> <span class="o">=</span> <span class="n">Polynomial</span><span class="o">.</span><span class="n">from_coeffs</span><span class="p">(</span><span class="n">prod</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">poly</span>
+
+<div class="viewcode-block" id="FactorizedPolynomial.reconstruct">
+<a class="viewcode-back" href="../factorized_polynomial.html#factorized_polynomial.FactorizedPolynomial.reconstruct">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reconstruct</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Polynomial</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Reconstruct the full product of all factors.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        Polynomial</span>
+<span class="sd">            The product :math:`\\prod f_i` of all irreducible factors.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">poly</span> <span class="o">=</span> <span class="n">Polynomial</span><span class="p">(</span><span class="s1">&#39;1&#39;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">factors</span><span class="p">:</span>
+            <span class="n">dim</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">poly</span><span class="o">.</span><span class="n">dimension</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">dimension</span><span class="p">)</span>
+            <span class="n">out_deg</span> <span class="o">=</span> <span class="n">poly</span><span class="o">.</span><span class="n">degree</span> <span class="o">+</span> <span class="n">f</span><span class="o">.</span><span class="n">degree</span>
+            <span class="n">out_size</span> <span class="o">=</span> <span class="n">out_deg</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="n">p_ext</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_embed</span><span class="p">(</span><span class="n">poly</span><span class="o">.</span><span class="n">coeffs</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">out_size</span><span class="p">)</span>
+            <span class="n">f_ext</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_embed</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">coeffs</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">out_size</span><span class="p">)</span>
+            <span class="n">prod</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">([</span><span class="n">out_size</span><span class="p">]</span> <span class="o">*</span> <span class="n">dim</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">complex128</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i1</span><span class="p">,</span> <span class="n">c1</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">ndenumerate</span><span class="p">(</span><span class="n">p_ext</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">c1</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="k">for</span> <span class="n">i2</span><span class="p">,</span> <span class="n">c2</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">ndenumerate</span><span class="p">(</span><span class="n">f_ext</span><span class="p">):</span>
+                    <span class="k">if</span> <span class="n">c2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">idx</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">i1</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">+</span> <span class="n">i2</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dim</span><span class="p">))</span>
+                    <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">out_deg</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">prod</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">+=</span> <span class="n">c1</span> <span class="o">*</span> <span class="n">c2</span>
+            <span class="n">poly</span> <span class="o">=</span> <span class="n">Polynomial</span><span class="o">.</span><span class="n">from_coeffs</span><span class="p">(</span><span class="n">prod</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">poly</span></div>
+
+
+<div class="viewcode-block" id="FactorizedPolynomial.expanded_form">
+<a class="viewcode-back" href="../factorized_polynomial.html#factorized_polynomial.FactorizedPolynomial.expanded_form">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">expanded_form</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the expanded product as a string expression.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reconstruct</span><span class="p">()</span><span class="o">.</span><span class="n">to_expression</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">expanded_form</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;FactorizedPolynomial(&#39;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">expanded_form</span><span class="p">()</span><span class="si">}</span><span class="s2">&#39;)&quot;</span></div>
+
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../index.html">StableDivision</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../index.html">Documentation overview</a><ul>
+  <li><a href="index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, Jaume Amorós and Carlos Herrera.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>
